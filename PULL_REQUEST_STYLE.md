@@ -287,7 +287,7 @@ Minimum checks:
 
    ```bash
    lake build :blueprint      # regenerate the per-module .tex files
-   pip install leanblueprint  # once, as CI does
+   pip install leanblueprint  # once
    leanblueprint pdf          # latexmk + xelatex, per blueprint/src/latexmkrc
    ```
 4. **No new warnings other than `declaration uses 'sorry'`.** Linter
