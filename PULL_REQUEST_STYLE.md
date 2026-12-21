@@ -257,13 +257,13 @@ Concretely:
 - **When editing a `statement := /-- … -/`, re-verify against the paper.**
   If the change is a divergence from the paper (not a typo fix), open a
   discussion first.
-- **LaTeX rules for the `title := …`, `statement := /-- … -/`, and
-  `proof := /-- … -/` fields** are documented in this repo's
-  [`CLAUDE.md`](CLAUDE.md) — read it if you're editing these. Common
-  traps: unicode in a `title`, backticks around a Lean identifier with
-  `_` in a `statement`/`proof` field, `\cite[note]{key}` inside a
-  `title`. The `lake build :blueprint` step won't catch these; the
-  downstream xelatex run will. Verify locally with the xelatex recipe.
+- **LaTeX in the `title := …`, `statement := /-- … -/`, and
+  `proof := /-- … -/` fields** is compiled by xelatex, so check it if
+  you're editing these. Common traps: unicode in a `title`, backticks
+  around a Lean identifier with `_` in a `statement`/`proof` field,
+  `\cite[note]{key}` inside a `title`. The `lake build :blueprint` step
+  won't catch these; the downstream xelatex run will. Verify locally with
+  the xelatex check in §8.
 
 ## 7. Preserve `sorry`s until you close them
 
@@ -279,9 +279,17 @@ Minimum checks:
 1. **`lake build PrimeNumberTheoremAnd.<TouchedModule>`** — clean.
 2. **`lake build :blueprint`** — clean (regenerates per-module `.tex`).
 3. **For any change to `@[blueprint]` `title`/`statement`/`proof` fields
-   or `references.bib`**: run the xelatex check documented in the
-   pnt-plus-ieantn skill / `CLAUDE.md` — the LaTeX errors surface only
-   there, not in `lake build :blueprint`.
+   or `references.bib`**: run the xelatex check. The LaTeX errors
+   surface only there, not in `lake build :blueprint`. CI does this in
+   the "Compile blueprint and documentation" step of
+   `.github/workflows/build.yml`; to reproduce it locally, with a TeX
+   Live installation that provides `xelatex` and `latexmk`:
+
+   ```bash
+   lake build :blueprint      # regenerate the per-module .tex files
+   pip install leanblueprint  # once, as CI does
+   leanblueprint pdf          # latexmk + xelatex, per blueprint/src/latexmkrc
+   ```
 4. **No new warnings other than `declaration uses 'sorry'`.** Linter
    warnings (unused variables, deprecated names, `Try this:` autofix
    suggestions, docstring nits, …) are cheap to silence; the fix is
